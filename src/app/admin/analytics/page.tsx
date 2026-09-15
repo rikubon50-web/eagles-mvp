@@ -49,15 +49,32 @@ export default async function AdminAnalyticsPage() {
 
   const supabase = createSupabaseServer();
   const since = jstDate(-29);
+
+  // PostgREST は1リクエスト最大1,000行。visitors_daily は30日で数千行になるため、
+  // 1,000行ずつ range で全件取得する（切れると直近日の訪問者が 0 に見える）。
+  const PAGE = 1000;
+  async function fetchAll<T>(
+    build: () => PromiseLike<{ data: unknown; error: unknown }> & { range: (a: number, b: number) => PromiseLike<{ data: unknown; error: unknown }> }
+  ): Promise<{ data: T[]; error: unknown }> {
+    const out: T[] = [];
+    for (let from = 0; ; from += PAGE) {
+      const { data, error } = await build().range(from, from + PAGE - 1);
+      if (error) return { data: out, error };
+      const chunk = (data as T[] | null) ?? [];
+      out.push(...chunk);
+      if (chunk.length < PAGE) return { data: out, error: null };
+    }
+  }
+
   const [pvRes, visRes, statRes] = await Promise.all([
-    supabase.from("page_views_daily").select("day, path, views").gte("day", since),
-    supabase.from("visitors_daily").select("day, visitor").gte("day", since),
-    supabase.from("site_stats_daily").select("day, kind, key, count").gte("day", since),
+    fetchAll<PvRow>(() => supabase.from("page_views_daily").select("day, path, views").gte("day", since).order("day")),
+    fetchAll<VisitorRow>(() => supabase.from("visitors_daily").select("day, visitor").gte("day", since).order("day")),
+    fetchAll<StatRow>(() => supabase.from("site_stats_daily").select("day, kind, key, count").gte("day", since).order("day")),
   ]);
 
-  const rows: PvRow[] = (pvRes.data as PvRow[] | null) ?? [];
-  const visitors: VisitorRow[] = (visRes.data as VisitorRow[] | null) ?? [];
-  const stats: StatRow[] = (statRes.data as StatRow[] | null) ?? [];
+  const rows: PvRow[] = pvRes.data;
+  const visitors: VisitorRow[] = visRes.data;
+  const stats: StatRow[] = statRes.data;
   const v2Ready = !visRes.error && !statRes.error;
 
   const today = jstDate(0);
