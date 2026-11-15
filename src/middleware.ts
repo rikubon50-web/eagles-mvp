@@ -47,7 +47,31 @@ export async function middleware(request: NextRequest) {
   return response;
 }
 
+// 実行対象を絞る。以前は全ページで実行していたため、ボット巡回を含む全アクセスが
+// 関数実行としてカウントされ、Vercel無料枠のCPU時間を消費していた（2026-11の停止原因の1つ）。
+//   1. /admin 配下（認証チェック）
+//   2. 新ドメインに来た旧サイト形式のパス（legacy-redirects.ts のパターンと対応）
+//   3. 旧ドメイン(agulaxmen.com)宛ての全パス（has: host で限定）
+// ※ matcher は静的解析されるため、変数や関数を使わずリテラルで書くこと
 export const config = {
-  // 旧サイト転送のため全ページで実行（静的アセットは除外）。/admin以外は即returnで軽量
-  matcher: ["/((?!_next/|img/|favicon|icon|apple-icon|robots|sitemap|api/).*)"],
+  matcher: [
+    "/admin/:path*",
+    "/blog/detail/:path*",
+    "/news/detail/:path*",
+    "/player/:path*",
+    "/game/:path*",
+    "/schedule/:path*",
+    "/team/:path*",
+    "/index/:path*",
+    "/place/:path*",
+    "/album/:path*",
+    {
+      source: "/((?!_next/|img/|favicon|icon|apple-icon|robots|sitemap|api/).*)",
+      has: [{ type: "host", value: "agulaxmen.com" }],
+    },
+    {
+      source: "/((?!_next/|img/|favicon|icon|apple-icon|robots|sitemap|api/).*)",
+      has: [{ type: "host", value: "www.agulaxmen.com" }],
+    },
+  ],
 };

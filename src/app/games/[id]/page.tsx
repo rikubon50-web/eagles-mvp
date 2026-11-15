@@ -4,7 +4,15 @@ import Link from "next/link";
 import { fetchGameById } from "@/lib/games";
 import { notFound } from "next/navigation";
 
-export const revalidate = 300;
+// 試合の保存時は admin/games/actions.ts の revalidatePath で即時更新
+export const revalidate = 86400;
+
+// 個別ページを「初回アクセス時に生成してキャッシュ」する（ISR）ための宣言。
+// これが無いと動的ルートは毎回サーバー描画になり、revalidate も効かない。
+export function generateStaticParams() {
+  return [];
+}
+
 
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
   try {

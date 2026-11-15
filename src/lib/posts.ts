@@ -3,10 +3,10 @@ import { createSupabasePublic } from "@/lib/supabase/public";
 import { pageWindow } from "@/lib/posts-domain";
 
 // /blog は searchParams を使うため毎リクエスト動的描画になり、一覧クエリが都度走って
-// TTFB が 0.8〜1.1 秒になっていた。一覧とタグはデータ側を5分キャッシュし、
+// TTFB が 0.8〜1.1 秒になっていた。一覧とタグはデータ側を1時間キャッシュし、
 // 投稿の保存/削除時は revalidateTag("posts") で即時更新する（admin/blog/actions.ts）。
 const POSTS_TAG = "posts";
-const CACHE_SECONDS = 300;
+const CACHE_SECONDS = 3600;
 
 export type Post = {
   id: string;

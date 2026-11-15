@@ -11,7 +11,7 @@ import NewsSection from "@/components/sections/NewsSection";
 import BlogSection from "@/components/sections/BlogSection";
 import RosterSection from "@/components/sections/RosterSection";
 
-export const revalidate = 300;
+export const revalidate = 1800;
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://aoyamaeagles.com";
 

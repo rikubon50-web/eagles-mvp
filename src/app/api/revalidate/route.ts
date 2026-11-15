@@ -15,9 +15,15 @@ export async function POST(req: NextRequest) {
 
   try {
     // 再生成したいページを列挙
-    revalidatePath("/");       // トップページ
-    revalidatePath("/news");   // ニュース一覧
-    revalidatePath("/games");  // 試合一覧
+    // microCMS で管理している内容（ニュース・選手・About）が載るページを再生成する
+    revalidatePath("/");
+    revalidatePath("/news");
+    revalidatePath("/roster");
+    revalidatePath("/about");
+    revalidatePath("/recruit");
+    // 個別ページ（全ニュース・全選手）。次のアクセス時に作り直される
+    revalidatePath("/news/[id]", "page");
+    revalidatePath("/roster/[id]", "page");
 
     // 詳細ページは payload から slug/id を取って呼ぶのが理想
     // 例:

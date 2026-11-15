@@ -6,7 +6,14 @@ import { fetchNewsById } from "@/lib/microcms";
 import { newsCategoryColor } from "@/lib/category";
 import { notFound } from "next/navigation";
 
-export const revalidate = 300;
+export const revalidate = 21600;
+
+// 個別ページを「初回アクセス時に生成してキャッシュ」する（ISR）ための宣言。
+// これが無いと動的ルートは毎回サーバー描画になり、revalidate も効かない。
+export function generateStaticParams() {
+  return [];
+}
+
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://aoyamaeagles.com";
 

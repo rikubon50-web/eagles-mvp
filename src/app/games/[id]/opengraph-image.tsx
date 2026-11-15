@@ -10,6 +10,12 @@ export const alt = "青山学院大学男子ラクロス部 EAGLES 試合情報"
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+// 生成は重い（フォント取得＋画像合成）ので、CDNに1週間キャッシュさせる。
+// 動的パラメータ付きのOGP画像ルートはビルド時に静的化できないため、レスポンスヘッダで指定する
+// （s-maxage = CDN側の保持時間。期限後も stale-while-revalidate の間は古い画像を返しつつ裏で更新）。
+const CACHE_CONTROL = "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000";
+
+
 const SITE = "https://aoyamaeagles.com";
 
 export default async function OgImage({ params }: { params: { id: string } }) {
@@ -35,7 +41,7 @@ export default async function OgImage({ params }: { params: { id: string } }) {
     </div>
   );
 
-  return new ImageResponse(
+  const res = new ImageResponse(
     (
       <div
         style={{
@@ -69,4 +75,7 @@ export default async function OgImage({ params }: { params: { id: string } }) {
     ),
     { ...size, fonts: [{ name: "NotoSerifJP", data: font, weight: 700, style: "normal" }] }
   );
+  // ImageResponse の既定ヘッダ（max-age のみ）を上書きして CDN にもキャッシュさせる
+  res.headers.set("Cache-Control", CACHE_CONTROL);
+  return res;
 }

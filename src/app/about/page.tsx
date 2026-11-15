@@ -4,7 +4,7 @@ import GroundCard from "@/components/GroundCard";
 import { fetchAbout } from "@/lib/microcms";
 import AboutSideNav from "@/components/AboutSideNav";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export const metadata = {
   title: "EAGLESについて",

@@ -1,4 +1,4 @@
-export const revalidate = 300;
+export const revalidate = 3600;
 import type { Metadata } from "next";
 import { fetchStandings, LEAGUE_TITLE } from "@/lib/standings";
 

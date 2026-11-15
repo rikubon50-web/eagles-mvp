@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { fetchGamesLive, fetchGamesUpcoming, fetchGamesArchive } from "@/lib/games";
 import GameCard from "@/components/GameCard";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "試合日程・結果",

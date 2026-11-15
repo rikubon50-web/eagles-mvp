@@ -10,7 +10,15 @@ import BlogCard, { toBlogCardItem } from "@/components/BlogCard";
 import { fetchPublishedSummaries } from "@/lib/posts";
 import { postsMentioning } from "@/lib/post-player";
 
-export const revalidate = 300;
+// microCMS の選手情報は最長6時間で反映（一覧 /roster は1時間）
+export const revalidate = 21600;
+
+// 個別ページを「初回アクセス時に生成してキャッシュ」する（ISR）ための宣言。
+// これが無いと動的ルートは毎回サーバー描画になり、revalidate も効かない。
+export function generateStaticParams() {
+  return [];
+}
+
 
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
   const players = await fetchPlayers();

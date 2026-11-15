@@ -4,6 +4,31 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/auth";
 import { postInputSchema } from "@/lib/posts-domain";
 import { sanitizePostBody } from "@/lib/sanitize-body";
+import { fetchAdjacentPosts } from "@/lib/posts";
+
+// 記事の公開ページ群を再検証する。個別記事は週1回しか自動更新されないため、
+// 前後ナビに載る「隣の記事」もここで更新する（新着公開→ひとつ前の記事に「次の記事」が出る）。
+async function revalidatePost(id: string, publishedAt?: string | null) {
+  revalidatePath("/blog");
+  revalidateTag("posts");
+  revalidatePath(`/blog/${id}`);
+  revalidatePath("/");
+  try {
+    let at = publishedAt ?? null;
+    if (!at) {
+      const { data } = await createSupabaseServer()
+        .from("posts").select("published_at").eq("id", id).maybeSingle();
+      at = data?.published_at ?? null;
+    }
+    if (!at) return;
+    const { prev, next } = await fetchAdjacentPosts(at);
+    if (prev) revalidatePath(`/blog/${prev.id}`);
+    if (next) revalidatePath(`/blog/${next.id}`);
+  } catch (e) {
+    // 隣接記事の更新は補助的な処理。失敗しても保存自体は成功扱いにする
+    console.error("revalidatePost adjacent failed:", e);
+  }
+}
 
 type SaveInput = {
   id: string; // 新規もエディタ側で newPostId() 採番済み
@@ -62,10 +87,7 @@ export async function savePost(input: SaveInput):
     }
     // 既に公開済みの記事は下書き保存であってもライブ記事を直接書き換えるため再検証が必要
     if (input.publish || cur.status === "published") {
-      revalidatePath("/blog");
-      revalidateTag("posts");
-      revalidatePath(`/blog/${id}`);
-      revalidatePath("/");
+      await revalidatePost(id);
     }
   } else {
     const { error } = await supabase.from("posts").insert({
@@ -83,10 +105,7 @@ export async function savePost(input: SaveInput):
       return { ok: false, error: "保存に失敗しました。時間をおいて再度お試しください" };
     }
     if (input.publish) {
-      revalidatePath("/blog");
-      revalidateTag("posts");
-      revalidatePath(`/blog/${id}`);
-      revalidatePath("/");
+      await revalidatePost(id);
     }
   }
 
@@ -98,8 +117,9 @@ export async function deletePost(id: string): Promise<{ ok: boolean; error?: str
   if (!profile) return { ok: false, error: "ログインしてください" };
   const supabase = createSupabaseServer();
   const { data: cur } = await supabase.from("posts")
-    .select("author_id").eq("id", id).maybeSingle();
+    .select("author_id,published_at").eq("id", id).maybeSingle();
   if (!cur) return { ok: false, error: "記事が見つかりません" };
+  const deletedAt: string | null = cur.published_at ?? null;
   if (cur.author_id !== profile.userId && profile.role !== "admin") {
     return { ok: false, error: "この記事を削除する権限がありません" };
   }
@@ -108,9 +128,6 @@ export async function deletePost(id: string): Promise<{ ok: boolean; error?: str
     console.error("deletePost failed:", error);
     return { ok: false, error: "削除に失敗しました" };
   }
-  revalidatePath("/blog");
-  revalidateTag("posts");
-  revalidatePath(`/blog/${id}`);
-  revalidatePath("/");
+  await revalidatePost(id, deletedAt);
   return { ok: true };
 }

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { fetchNewsList } from "@/lib/microcms";
 import NewsFilterList from "@/components/NewsFilterList";
 
-export const revalidate = 300;
+export const revalidate = 1800;
 
 export const metadata: Metadata = {
   title: "ニュース・お知らせ",

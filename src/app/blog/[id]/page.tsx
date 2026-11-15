@@ -15,7 +15,15 @@ import { notFound } from "next/navigation";
 import LikeButton from "../LikeButton";
 import ViewTracker from "../ViewTracker";
 
-export const revalidate = 300;
+// 記事の編集・公開・削除時は admin/blog/actions.ts の revalidatePath で即時更新。それ以外は週1回
+export const revalidate = 604800;
+
+// 個別ページを「初回アクセス時に生成してキャッシュ」する（ISR）ための宣言。
+// これが無いと動的ルートは毎回サーバー描画になり、revalidate も効かない。
+export function generateStaticParams() {
+  return [];
+}
+
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://aoyamaeagles.com";
 

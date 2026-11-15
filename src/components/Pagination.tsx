@@ -1,6 +1,9 @@
 // src/components/Pagination.tsx
 import Link from "next/link";
 
+// ページ送り先（/blog?page=N など）はサーバーで毎回組み立てる動的ページ。
+// 既定の先読み(prefetch)だと一覧を表示しただけで全リンク分の関数実行が走るため無効にしている。
+
 function buildHref(basePath: string, params: Record<string, string | undefined>, page: number) {
   const sp = new URLSearchParams();
   if (params.q) sp.set("q", params.q);
@@ -39,6 +42,7 @@ export default function Pagination({
     <nav className="flex items-center justify-center gap-2 mt-10" aria-label="ページネーション">
       {page > 1 ? (
         <Link
+          prefetch={false}
           href={buildHref(basePath, params, page - 1)}
           className="px-3 py-1.5 rounded-lg text-sm font-bold border border-slate-300 text-slate-600 hover:border-[#0f6536] hover:text-[#0f6536] transition-colors"
         >
@@ -52,6 +56,7 @@ export default function Pagination({
 
       {nums.map((n) => (
         <Link
+          prefetch={false}
           key={n}
           href={buildHref(basePath, params, n)}
           aria-current={n === page ? "page" : undefined}
@@ -67,6 +72,7 @@ export default function Pagination({
 
       {page < pageCount ? (
         <Link
+          prefetch={false}
           href={buildHref(basePath, params, page + 1)}
           className="px-3 py-1.5 rounded-lg text-sm font-bold border border-slate-300 text-slate-600 hover:border-[#0f6536] hover:text-[#0f6536] transition-colors"
         >

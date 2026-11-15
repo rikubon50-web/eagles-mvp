@@ -7,7 +7,7 @@ import { cohortLabel, cohortOf } from "@/lib/cohort";
 import NewsCard from "@/components/NewsCard";
 import FadeIn from "@/components/motion/FadeIn";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "新歓・入部案内",

@@ -1,11 +1,12 @@
 // src/app/blog/page.tsx
+// 絞り込みなしの一覧（1ページ目）。searchParams を読まないので静的に生成・キャッシュされる。
+// ?page / ?q / ?tag 付きの /blog は next.config.js の rewrites で /blog/search（動的）へ回す。
+// 以前は searchParams 参照のため全アクセスがサーバー描画になり、Vercelの関数実行を消費していた。
 import type { Metadata } from "next";
-import { fetchPostsPage, collectTags } from "@/lib/posts";
-import BlogFilterList from "@/components/BlogFilterList";
-import BlogCard, { type BlogCardItem } from "@/components/BlogCard";
-import Pagination from "@/components/Pagination";
+import BlogListView from "./BlogListView";
 
-export const revalidate = 300;
+// 記事の保存・削除時は admin/blog/actions.ts の revalidatePath("/blog") で即時更新される
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "ブログ",
@@ -19,59 +20,6 @@ export const metadata: Metadata = {
   },
 };
 
-function toSingle(v: string | string[] | undefined): string | undefined {
-  return Array.isArray(v) ? v[0] : v;
-}
-
-export default async function BlogListPage({
-  searchParams,
-}: {
-  searchParams: { page?: string | string[]; q?: string | string[]; tag?: string | string[] };
-}) {
-  const q = toSingle(searchParams.q)?.trim() || undefined;
-  const tag = toSingle(searchParams.tag)?.trim() || undefined;
-  const pageParam = Number(toSingle(searchParams.page)) || 1;
-
-  const [{ posts, totalCount, pageCount, page }, tags] = await Promise.all([
-    fetchPostsPage({ page: pageParam, q, tag }).catch(() => ({
-      posts: [],
-      totalCount: 0,
-      pageCount: 1,
-      page: 1,
-    })),
-    collectTags().catch(() => [] as string[]),
-  ]);
-
-  const blogs: BlogCardItem[] = posts.map((p) => ({
-    id: p.id,
-    title: p.title,
-    thumbnail: p.thumbnailUrl ? { url: p.thumbnailUrl, width: 1280, height: 720 } : undefined,
-    publishedAt: p.publishedAt,
-    tags: p.tags,
-    likeCount: p.likeCount,
-  }));
-
-  return (
-    <div className="space-y-4 md:space-y-8">
-      <h1 className="section-title text-2xl md:text-4xl font-bold mb-4 md:mb-6 mt-6 md:mt-12">BLOG</h1>
-
-      <BlogFilterList tags={tags} q={q ?? ""} tag={tag ?? null} />
-
-      {/* 件数表示 */}
-      <p className="text-sm text-slate-500 mb-3 md:mb-6">{totalCount}件</p>
-
-      {/* 一覧 */}
-      {blogs.length > 0 ? (
-        <div className="grid gap-0 max-md:divide-y max-md:divide-slate-200 md:grid-cols-3 md:gap-6">
-          {blogs.map((b) => (
-            <BlogCard key={b.id} item={b} />
-          ))}
-        </div>
-      ) : (
-        <p className="text-slate-500">該当する記事が見つかりませんでした。</p>
-      )}
-
-      <Pagination page={page} pageCount={pageCount} basePath="/blog" params={{ q, tag }} />
-    </div>
-  );
+export default function BlogListPage() {
+  return <BlogListView />;
 }

@@ -3,7 +3,7 @@ import { fetchPlayers } from "@/lib/microcms";
 import PlayerCard from "@/components/PlayerCard";
 import { cohortLabel, cohortOf, fiscalYear, isActiveCohort } from "@/lib/cohort";
 
-export const revalidate = 300; // ISR: 5分ごとに再生成
+export const revalidate = 3600; // ISR: 1時間ごとに再生成
 
 export const metadata = {
   title: "選手・スタッフ紹介（ロスター）",
