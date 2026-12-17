@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getProfile } from "@/lib/auth";
+import { createSupabaseServer } from "@/lib/supabase/server";
 import { logout } from "@/app/admin/actions";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +11,16 @@ export default async function AdminHomePage() {
   if (!profile) redirect("/admin/login");
 
   const isAdmin = profile.role === "admin";
+
+  // 未対応のお問い合わせ件数（スマホでは上部タブが画面外に隠れるので、ここにも出す）
+  let contactNewCount = 0;
+  if (isAdmin) {
+    const { count } = await createSupabaseServer()
+      .from("contact_messages")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "new");
+    contactNewCount = count ?? 0;
+  }
 
   const menu = [
     {
@@ -36,6 +47,13 @@ export default async function AdminHomePage() {
       desc: "試合の追加・スコア・相手ロゴの編集",
       show: isAdmin,
     },
+    {
+      href: "/admin/contact",
+      title: "お問い合わせ",
+      desc: "フォームから届いた内容の確認と対応状況の管理",
+      show: isAdmin,
+      badge: contactNewCount > 0 ? `未対応 ${contactNewCount}件` : undefined,
+    },
   ].filter((m) => m.show);
 
   return (
@@ -50,7 +68,12 @@ export default async function AdminHomePage() {
             href={m.href}
             className="block rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-sm hover:border-emerald-500 transition-colors"
           >
-            <span className="block font-bold text-slate-900">{m.title}</span>
+            <span className="flex items-center gap-2 font-bold text-slate-900">
+              {m.title}
+              {"badge" in m && m.badge && (
+                <span className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white">{m.badge}</span>
+              )}
+            </span>
             <span className="block text-sm text-slate-600">{m.desc}</span>
           </Link>
         ))}
@@ -58,7 +81,7 @@ export default async function AdminHomePage() {
 
       {!isAdmin && (
         <p className="mt-4 text-xs text-slate-500">
-          星取表・試合情報の編集は管理者のみ利用できます。必要な場合は担当者に連絡してください。
+          星取表・試合情報の編集とお問い合わせの確認は管理者のみ利用できます。必要な場合は担当者に連絡してください。
         </p>
       )}
 

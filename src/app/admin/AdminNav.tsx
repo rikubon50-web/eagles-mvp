@@ -15,7 +15,13 @@ function Spinner() {
   );
 }
 
-export default function AdminNav({ role }: { role: "member" | "admin" }) {
+export default function AdminNav({
+  role,
+  contactNewCount = 0,
+}: {
+  role: "member" | "admin";
+  contactNewCount?: number;
+}) {
   // pages/500.tsx を置いたため型上は null があり得る（App Router 配下では常に文字列）
   const pathname = usePathname() ?? "";
   // クリック直後〜遷移完了までの「読み込み中」タブ（サーバー描画待ちの無反応対策）
@@ -35,6 +41,7 @@ export default function AdminNav({ role }: { role: "member" | "admin" }) {
     { href: "/admin/analytics", label: "アクセス", show: true },
     { href: "/admin/standings", label: "星取表", show: role === "admin" },
     { href: "/admin/games", label: "試合情報", show: role === "admin" },
+    { href: "/admin/contact", label: "お問い合わせ", show: role === "admin", badge: contactNewCount },
   ].filter((t) => t.show);
 
   const isActive = (href: string) =>
@@ -73,6 +80,14 @@ export default function AdminNav({ role }: { role: "member" | "admin" }) {
               } ${pendingHref === t.href ? "opacity-70" : ""}`}
             >
               {t.label}
+              {"badge" in t && t.badge ? (
+                <span
+                  aria-label={`未対応 ${t.badge}件`}
+                  className="ml-1.5 inline-flex min-w-[1.25rem] justify-center rounded-full bg-red-600 px-1.5 py-0.5 text-[11px] font-bold leading-none text-white"
+                >
+                  {t.badge}
+                </span>
+              ) : null}
               {pendingHref === t.href && <Spinner />}
             </Link>
           ))}

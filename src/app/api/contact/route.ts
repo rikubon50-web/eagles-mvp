@@ -7,6 +7,7 @@ import {
   isValidEmail,
   textField,
 } from "@/lib/form-guard";
+import { saveContactMessage } from "@/lib/contact-messages";
 
 const MIN = 60_000;
 // 同じ送信元から10分に5回まで、サイト全体で1時間に40回まで
@@ -16,6 +17,15 @@ const limiter = createSubmissionLimiter({
 });
 
 const invalid = () => NextResponse.json({ ok: false, error: "Invalid payload" }, { status: 400 });
+
+async function notifySlack(text: string): Promise<void> {
+  const res = await fetch(process.env.SLACK_WEBHOOK_URL!, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text }),
+  });
+  if (!res.ok) throw new Error(`Slack responded ${res.status}: ${await res.text()}`);
+}
 
 export async function POST(req: Request) {
   try {
@@ -54,15 +64,15 @@ export async function POST(req: Request) {
       `受信: ${new Date().toLocaleString("ja-JP")}`,
     ].filter(Boolean).join("\n");
 
-    const res = await fetch(process.env.SLACK_WEBHOOK_URL!, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text }),
-    });
-
-    if (!res.ok) {
-      const body = await res.text();
-      console.error("SLACK_ERROR", res.status, body);
+    // データベースへの保存（管理画面 /admin/contact で見る）と Slack 通知を両方行う。
+    // 片方が落ちていても、もう片方に届いていれば問い合わせは失われないので受付成功とする。
+    const [saved, notified] = await Promise.allSettled([
+      saveContactMessage({ name, email, phone, message }),
+      notifySlack(text),
+    ]);
+    if (saved.status === "rejected") console.error("CONTACT_SAVE_ERROR", saved.reason);
+    if (notified.status === "rejected") console.error("SLACK_ERROR", notified.reason);
+    if (saved.status === "rejected" && notified.status === "rejected") {
       return NextResponse.json({ ok: false }, { status: 502 });
     }
 

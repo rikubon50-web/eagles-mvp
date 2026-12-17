@@ -27,12 +27,23 @@ export function formRequest(
 
 export type SentRequest = { url: string; body: any };
 
-/** 外部サービス(Slack / Resend)への送信を横取りして記録する。 */
-export function captureOutbound(): SentRequest[] {
+/**
+ * 外部サービス(Slack / Resend / Supabase)への送信を横取りして記録する。
+ * failing に一致するURLへの送信は、相手側の障害(HTTP 500)として返す。
+ */
+export function captureOutbound(opts: { failing?: (url: string) => boolean } = {}): SentRequest[] {
   const sent: SentRequest[] = [];
-  vi.stubGlobal("fetch", async (url: string | URL, init?: RequestInit) => {
-    sent.push({ url: String(url), body: JSON.parse(String(init?.body ?? "null")) });
-    return new Response("ok", { status: 200 });
+  vi.stubGlobal("fetch", async (input: string | URL | Request, init?: RequestInit) => {
+    const url = input instanceof Request ? input.url : String(input);
+    sent.push({ url, body: JSON.parse(String(init?.body ?? "null")) });
+    if (opts.failing?.(url)) {
+      return new Response(JSON.stringify({ message: "upstream down" }), {
+        status: 500,
+        headers: { "content-type": "application/json" },
+      });
+    }
+    // Supabase の RPC(戻り値なし) は 204、それ以外は 200
+    return url.includes("/rest/v1/") ? new Response(null, { status: 204 }) : new Response("ok", { status: 200 });
   });
   return sent;
 }
