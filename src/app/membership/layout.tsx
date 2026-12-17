@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "NEST入会フォーム",
-  description:
-    "青山学院大学男子ラクロス部 EAGLESの個人サポーター制度「NEST」の入会フォームです。ご支援・ご入会はこちらから。",
+  title: "NEST 入会（準備中）",
+  description: "EAGLES 公式ファンクラブ NEST は現在リニューアル準備中です。新規のご入会受付は再開までお待ちください。",
   alternates: { canonical: "/membership" },
 };
 

@@ -32,7 +32,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE_URL}/support/community`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE_URL}/support/corporate`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE_URL}/contact`, changeFrequency: "yearly", priority: 0.5 },
-    { url: `${BASE_URL}/membership`, changeFrequency: "yearly", priority: 0.5 },
   ];
 
   const newsPages: MetadataRoute.Sitemap = news.map((item) => ({

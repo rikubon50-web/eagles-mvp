@@ -19,6 +19,7 @@ beforeEach(async () => {
   vi.resetModules();
   vi.stubEnv("SLACK_WEBHOOK_URL", SLACK);
   vi.stubEnv("RESEND_API_KEY", "test-key");
+  vi.stubEnv("MEMBERSHIP_OPEN", "true");
   sent = captureOutbound();
   ({ POST } = await import("../membership/route"));
 });
@@ -33,7 +34,16 @@ const post = (body: unknown, opts?: Parameters<typeof formRequest>[2]) =>
 const mails = () => sent.filter((s) => s.url === RESEND);
 const slacks = () => sent.filter((s) => s.url === SLACK);
 
-describe("POST /api/membership", () => {
+describe("POST /api/membership（受付停止中）", () => {
+  it("受付を開けていない間は503で断り、メールも通知も送らない", async () => {
+    vi.stubEnv("MEMBERSHIP_OPEN", "");
+    const res = await post(valid);
+    expect(res.status).toBe(503);
+    expect(sent).toHaveLength(0);
+  });
+});
+
+describe("POST /api/membership（受付中）", () => {
   it("正しい申込は、本人宛てメール1通とSlack通知1回を送る", async () => {
     const res = await post(valid);
     expect(res.status).toBe(200);

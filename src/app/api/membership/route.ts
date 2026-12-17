@@ -77,6 +77,13 @@ async function sendEmail(to: string, subject: string, html: string, text?: strin
 
 export async function POST(req: Request) {
   try {
+    // 受付停止中（2026-12〜）。ファンクラブ制度の再設計が終わるまで、振込先入りの自動返信を送らない。
+    // 再開するときは Vercel の環境変数 MEMBERSHIP_OPEN=true を設定し、
+    // src/app/membership/_archive/page.tsx のフォームを page.tsx に戻す。
+    if (process.env.MEMBERSHIP_OPEN !== "true") {
+      return NextResponse.json({ ok: false, error: "Closed" }, { status: 503 });
+    }
+
     // 自サイトのフォーム以外（他サイト・スクリプトからの直接送信）は受け付けない
     if (!isSameOrigin(req.headers)) {
       return NextResponse.json({ ok: false, error: "Forbidden" }, { status: 403 });
