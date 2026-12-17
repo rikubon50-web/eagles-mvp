@@ -80,15 +80,18 @@ export const fetchPostsPage = unstable_cache(fetchPostsPageUncached, ["posts-pag
   revalidate: CACHE_SECONDS,
 });
 
+// PostgREST が「要求した範囲に行が無い」ときに返すコード（HTTP 416）
+const RANGE_NOT_SATISFIABLE = "PGRST103";
+
 async function fetchPostsPageWith(
   select: string,
   opts: { page: number; q?: string; tag?: string }
 ) {
   const supabase = createSupabasePublic();
-  const buildQuery = () => {
+  const buildQuery = (countOnly = false) => {
     let query = supabase
       .from("posts")
-      .select(select, { count: "exact" })
+      .select(select, { count: "exact", head: countOnly })
       .eq("status", "published")
       .order("published_at", { ascending: false });
     if (opts.q) query = query.ilike("title", `%${opts.q}%`);
@@ -102,9 +105,17 @@ async function fetchPostsPageWith(
   const initialTo = initialFrom + PER_PAGE - 1;
 
   const first = await buildQuery().range(initialFrom, initialTo);
-  if (first.error) throw first.error;
   let data = first.data;
-  const totalCount = first.count ?? 0;
+  let totalCount = first.count ?? 0;
+  if (first.error) {
+    // 存在しないページ番号（範囲外）だけは障害ではないので、件数を取り直して最終ページを出す。
+    // それ以外の失敗は throw する（前回成功したページを残すため）。
+    if (first.error.code !== RANGE_NOT_SATISFIABLE) throw first.error;
+    const counted = await buildQuery(true);
+    if (counted.error) throw counted.error;
+    data = [];
+    totalCount = counted.count ?? 0;
+  }
   const { pageCount, page, from, to } = pageWindow(totalCount, requestedPage, PER_PAGE);
 
   // 要求ページが総ページ数を超えていて空振りした場合のみ、クランプ後のページで再取得する

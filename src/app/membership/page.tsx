@@ -65,6 +65,7 @@ export default function ContactPage() {
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         if (data && data.errors) setErrors(data.errors);
+        else if (res.status === 429) setErrors({ form: "短時間に送信が集中しています。10分ほどおいてから再度お試しください。" });
         else setErrors({ form: "送信中にエラーが発生しました。時間をおいて再度お試しください。" });
         return;
       }

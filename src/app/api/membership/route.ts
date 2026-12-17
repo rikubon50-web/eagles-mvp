@@ -1,10 +1,21 @@
 // Membership application endpoint (Slack notify + Auto-reply email)
 import { NextResponse } from "next/server";
+import {
+  createSubmissionLimiter,
+  escapeHtml,
+  escapeSlack,
+  isSameOrigin,
+  isValidEmail,
+  textField,
+} from "@/lib/form-guard";
 
-type AnyObj = Record<string, any>;
-
-// --- helpers ---
-const has = (v: any) => typeof v === "string" && v.trim().length > 0;
+const MIN = 60_000;
+// 申込者のアドレス宛てにメールを自動送信するので、お問い合わせより厳しくする。
+// 同じ送信元から10分に3回まで、サイト全体で1時間に20回まで
+const limiter = createSubmissionLimiter({
+  perIp: { limit: 3, windowMs: 10 * MIN },
+  overall: { limit: 20, windowMs: 60 * MIN },
+});
 
 async function postToSlack(payload: {
   name: string;
@@ -19,12 +30,12 @@ async function postToSlack(payload: {
 
   const lines = [
     "🪶 *NEST 入会申込が届きました*",
-    `*お名前*: ${payload.name}`,
-    `*メール*: ${payload.email}`,
-    payload.phone ? `*電話*: ${payload.phone}` : "",
-    payload.address ? `*住所*: ${payload.address}` : "",
-    `*会員種別*: ${payload.memberType}`,
-    payload.message ? "*応援メッセージ*:\n```" + payload.message + "```" : "",
+    `*お名前*: ${escapeSlack(payload.name)}`,
+    `*メール*: ${escapeSlack(payload.email)}`,
+    payload.phone ? `*電話*: ${escapeSlack(payload.phone)}` : "",
+    payload.address ? `*住所*: ${escapeSlack(payload.address)}` : "",
+    `*会員種別*: ${escapeSlack(payload.memberType)}`,
+    payload.message ? "*応援メッセージ*:\n```" + escapeSlack(payload.message) + "```" : "",
     `受信: ${new Date().toLocaleString("ja-JP")}`,
   ].filter(Boolean);
 
@@ -66,31 +77,58 @@ async function sendEmail(to: string, subject: string, html: string, text?: strin
 
 export async function POST(req: Request) {
   try {
-    const raw: AnyObj = await req.json().catch(() => ({} as AnyObj));
+    // 自サイトのフォーム以外（他サイト・スクリプトからの直接送信）は受け付けない
+    if (!isSameOrigin(req.headers)) {
+      return NextResponse.json({ ok: false, error: "Forbidden" }, { status: 403 });
+    }
+
+    const raw = await req.json().catch(() => null);
+    const invalid = (missing: string[] = []) =>
+      NextResponse.json({ ok: false, error: "Invalid payload", missing }, { status: 400 });
+    if (!raw || typeof raw !== "object") return invalid();
 
     // フロントのキー揺れを吸収
-    const name = (raw.name ?? "").toString().trim();
-    const email = (raw.email ?? "").toString().trim();
-    const phone = (raw.phone ?? raw.tel ?? "").toString().trim();
-    const address = (raw.address ?? "").toString().trim(); // 任意
-    const memberType = (raw.memberType ?? raw.membershipType ?? "").toString().trim();
-    const message = (raw.message ?? raw.supportMessage ?? "").toString();
+    const name = textField(raw.name, 100);
+    const email = textField(raw.email, 254);
+    const phone = textField(raw.phone ?? raw.tel, 30);
+    const address = textField(raw.address, 300); // 任意
+    const memberType = textField(raw.memberType ?? raw.membershipType, 50);
+    const message = textField(raw.message ?? raw.supportMessage, 2000);
+    if (
+      name === null || email === null || phone === null ||
+      address === null || memberType === null || message === null
+    ) {
+      return invalid();
+    }
 
     // 必須: name / email / memberType
     const missing: string[] = [];
-    if (!has(name)) missing.push("name");
-    if (!has(email)) missing.push("email");
-    if (!has(memberType)) missing.push("memberType");
+    if (!name) missing.push("name");
+    if (!email || !isValidEmail(email)) missing.push("email");
+    if (!memberType) missing.push("memberType");
+    if (missing.length) return invalid(missing);
 
-    if (missing.length) {
+    // 回数制限は入力チェックの後（入力ミスを回数に数えない）
+    const rate = limiter(req.headers);
+    if (!rate.ok) {
       return NextResponse.json(
-        { ok: false, error: "Invalid payload", missing },
-        { status: 400 }
+        { ok: false, error: "Too many requests" },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfterSec) } }
       );
     }
 
-    // Slack 送信（失敗してもレスポンスは継続）
-    postToSlack({ name, email, phone, address, memberType, message });
+    // Slack 送信（失敗してもレスポンスは継続。完了は下でまとめて待つ）
+    const slackDone = postToSlack({ name, email, phone, address, memberType, message });
+
+    // メール本文(HTML)に埋め込む入力値は必ずエスケープする
+    const h = {
+      name: escapeHtml(name),
+      email: escapeHtml(email),
+      phone: escapeHtml(phone),
+      address: escapeHtml(address),
+      memberType: escapeHtml(memberType),
+      message: escapeHtml(message),
+    };
 
     // 口座情報（.env から）
     const BANK_NAME = process.env.BANK_NAME ?? "";
@@ -130,7 +168,7 @@ export async function POST(req: Request) {
 
     const html = `
       <div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.7;color:#0f172a">
-        <p>${name} 様</p>
+        <p>${h.name} 様</p>
         <p>EAGLES NEST への入会申請を受け付けました。<br/>下記口座へ年会費のご入金をお願いいたします。</p>
         ${bankBlock}
         <p style="margin-top:16px">入金の確認ができ次第、会員登録の完了メールをお送りします。</p>
@@ -138,13 +176,13 @@ export async function POST(req: Request) {
         <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0"/>
         <p style="font-size:14px;color:#475569;margin:0">ご登録内容</p>
         <ul style="font-size:14px;color:#334155;margin:8px 0 0 0;padding:0 0 0 16px">
-          <li>お名前：${name}</li>
-          <li>メール：${email}</li>
-          <li>電話番号：${phone || "-"}</li>
-          <li>住所：${address || "-"}</li>
-          <li>会員種別：${memberType}</li>
+          <li>お名前：${h.name}</li>
+          <li>メール：${h.email}</li>
+          <li>電話番号：${h.phone || "-"}</li>
+          <li>住所：${h.address || "-"}</li>
+          <li>会員種別：${h.memberType}</li>
         </ul>
-        ${message ? `<p style="font-size:14px;color:#334155">メッセージ：${message}</p>` : ""}
+        ${message ? `<p style="font-size:14px;color:#334155">メッセージ：${h.message}</p>` : ""}
         <p style="margin-top:24px;font-size:12px;color:#64748b">本メールにお心当たりがない場合は破棄してください。</p>
       </div>
     `;
@@ -169,8 +207,9 @@ export async function POST(req: Request) {
       message ? `メッセージ：${message}` : "",
     ].join("\n");
 
-    // メール送信は fire-and-forget
-    sendEmail(email, subject, html, text);
+    // 応答を返すと処理が打ち切られることがあるので、送信完了を待ってから返す
+    // （どちらも内部で失敗を握っているので、片方が失敗しても申込自体は成功扱い）
+    await Promise.all([slackDone, sendEmail(email, subject, html, text)]);
 
     return NextResponse.json({ ok: true });
   } catch (e) {

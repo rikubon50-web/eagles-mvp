@@ -2,7 +2,7 @@
 // 絞り込み・ページ送り付きのブログ一覧（動的）。URL は /blog?page=2 や /blog?tag=... のままで、
 // next.config.js の rewrites がクエリ付きの /blog をここへ内部転送する。
 import type { Metadata } from "next";
-import BlogListView from "../BlogListView";
+import BlogListView from "../../BlogListView";
 
 export const metadata: Metadata = {
   title: "ブログ",

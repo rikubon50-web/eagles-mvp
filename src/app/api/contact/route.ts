@@ -1,23 +1,55 @@
 // src/app/api/contact/route.ts
 import { NextResponse } from "next/server";
+import {
+  createSubmissionLimiter,
+  escapeSlack,
+  isSameOrigin,
+  isValidEmail,
+  textField,
+} from "@/lib/form-guard";
+
+const MIN = 60_000;
+// 同じ送信元から10分に5回まで、サイト全体で1時間に40回まで
+const limiter = createSubmissionLimiter({
+  perIp: { limit: 5, windowMs: 10 * MIN },
+  overall: { limit: 40, windowMs: 60 * MIN },
+});
+
+const invalid = () => NextResponse.json({ ok: false, error: "Invalid payload" }, { status: 400 });
 
 export async function POST(req: Request) {
   try {
-    const { name, phone, email, message } = await req.json();
+    // 自サイトのフォーム以外（他サイト・スクリプトからの直接送信）は受け付けない
+    if (!isSameOrigin(req.headers)) {
+      return NextResponse.json({ ok: false, error: "Forbidden" }, { status: 403 });
+    }
 
-    // サーバー側でも軽くバリデーション（保険）
-    if (!name?.trim() || !email?.trim() || !message?.trim()) {
-      return NextResponse.json({ ok: false, error: "Invalid payload" }, { status: 400 });
+    const raw = await req.json().catch(() => null);
+    if (!raw || typeof raw !== "object") return invalid();
+
+    const name = textField(raw.name, 100);
+    const phone = textField(raw.phone, 30);
+    const email = textField(raw.email, 254);
+    const message = textField(raw.message, 5000);
+    if (!name || !email || !message || phone === null || !isValidEmail(email)) return invalid();
+
+    // 回数制限は入力チェックの後（入力ミスを回数に数えない）
+    const rate = limiter(req.headers);
+    if (!rate.ok) {
+      return NextResponse.json(
+        { ok: false, error: "Too many requests" },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfterSec) } }
+      );
     }
 
     const text = [
       "📩 *お問い合わせが届きました*",
-      `*お名前*: ${name}`,
-      phone ? `*電話*: ${phone}` : "",
-      `*メール*: ${email}`,
+      `*お名前*: ${escapeSlack(name)}`,
+      phone ? `*電話*: ${escapeSlack(phone)}` : "",
+      `*メール*: ${escapeSlack(email)}`,
       `*内容*:`,
       "```",
-      message,
+      escapeSlack(message),
       "```",
       `受信: ${new Date().toLocaleString("ja-JP")}`,
     ].filter(Boolean).join("\n");

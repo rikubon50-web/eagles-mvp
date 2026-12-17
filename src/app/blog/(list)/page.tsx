@@ -3,7 +3,7 @@
 // ?page / ?q / ?tag 付きの /blog は next.config.js の rewrites で /blog/search（動的）へ回す。
 // 以前は searchParams 参照のため全アクセスがサーバー描画になり、Vercelの関数実行を消費していた。
 import type { Metadata } from "next";
-import BlogListView from "./BlogListView";
+import BlogListView from "../BlogListView";
 
 // 記事の保存・削除時は admin/blog/actions.ts の revalidatePath("/blog") で即時更新される
 export const revalidate = 3600;
