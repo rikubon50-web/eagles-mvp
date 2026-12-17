@@ -20,8 +20,12 @@ export const revalidate = 604800;
 
 // 個別ページを「初回アクセス時に生成してキャッシュ」する（ISR）ための宣言。
 // これが無いと動的ルートは毎回サーバー描画になり、revalidate も効かない。
-export function generateStaticParams() {
-  return [];
+// 直近の記事だけはビルド時に作っておく: デプロイ直後にデータベースが止まっても、
+// よく読まれる記事はキャッシュから表示できる（それ以外は初回アクセス時に生成）。
+const PREBUILD_COUNT = 30;
+export async function generateStaticParams() {
+  const latest = await fetchLatestPosts(PREBUILD_COUNT);
+  return latest.map((p) => ({ id: p.id }));
 }
 
 

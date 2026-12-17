@@ -1,6 +1,6 @@
 export const revalidate = 3600;
 import type { Metadata } from "next";
-import { fetchStandings, LEAGUE_TITLE } from "@/lib/standings";
+import { fetchStandings } from "@/lib/standings";
 
 export const metadata: Metadata = {
   title: "順位表・リーグ戦",
@@ -53,12 +53,8 @@ function BlockTable({ title, rows }: { title: string; rows: Record<string, strin
 }
 
 export default async function StandingsPage() {
-  // 取得失敗時は空の表（見出しは出す）にして 500 にしない
-  const { rows, updatedAt, leagueTitle } = await fetchStandings().catch(() => ({
-    rows: [] as Awaited<ReturnType<typeof fetchStandings>>["rows"],
-    updatedAt: null,
-    leagueTitle: LEAGUE_TITLE,
-  }));
+  // 取得失敗は throw する（ISR が前回成功したページを出し続ける。空の表で上書きしない）
+  const { rows, updatedAt, leagueTitle } = await fetchStandings();
   const blockA = rows.filter((r) => (r.block ?? "").toUpperCase() === "A");
   const blockB = rows.filter((r) => (r.block ?? "").toUpperCase() === "B");
 

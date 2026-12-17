@@ -14,14 +14,11 @@ export default async function BlogListView({
   tag?: string;
   pageParam?: number;
 }) {
+  // 取得失敗は握りつぶさず throw する。/blog（静的）は前回成功したページが残り、
+  // /blog/search（動的）はエラーページになる。「0件」で上書きしないための方針（2026-12の障害対応）。
   const [{ posts, totalCount, pageCount, page }, tags] = await Promise.all([
-    fetchPostsPage({ page: pageParam, q, tag }).catch(() => ({
-      posts: [],
-      totalCount: 0,
-      pageCount: 1,
-      page: 1,
-    })),
-    collectTags().catch(() => [] as string[]),
+    fetchPostsPage({ page: pageParam, q, tag }),
+    collectTags(),
   ]);
 
   return (

@@ -18,7 +18,8 @@ export const metadata: Metadata = {
 };
 
 export default async function NewsListPage() {
-  const news = await fetchNewsList().catch(() => []);
+  // 取得失敗は throw する（ISR が前回成功したページを出し続ける）
+  const news = await fetchNewsList();
 
   return (
     <div className="space-y-8">

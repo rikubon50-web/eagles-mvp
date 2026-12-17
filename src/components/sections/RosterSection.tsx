@@ -3,7 +3,8 @@ import PlayerCard from "@/components/PlayerCard";
 import Link from "next/link";
 
 export default async function RosterSection({ dark = false }: { dark?: boolean }) {
-  const players = await fetchPlayers().catch(() => []);
+  // 取得失敗は throw する（トップ全体が前回成功した内容のまま残る。空のセクションで上書きしない）
+  const players = await fetchPlayers();
   return (
     <section>
       <h2 className={`section-title text-2xl md:text-4xl font-bold mb-4 md:mb-6 ${dark ? "text-white" : ""}`}>ROSTER</h2>

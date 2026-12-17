@@ -7,12 +7,8 @@ import StandingsBoard from "@/components/StandingsBoard";
 const OUR_UNIVERSITY = "青山学院大学";
 
 export default async function StandingsSection() {
-  // 取得失敗時は「-」表示にしてトップ全体を巻き込まない
-  const standingsData = await fetchStandings().catch(() => ({
-    rows: [] as Awaited<ReturnType<typeof fetchStandings>>["rows"],
-    updatedAt: null,
-    leagueTitle: "",
-  }));
+  // 取得失敗は throw する（トップ全体が前回成功した内容のまま残る。空の順位表で上書きしない）
+  const standingsData = await fetchStandings();
   const ours = standingsData.rows.find((r) => r.university.trim() === OUR_UNIVERSITY);
   const rankLabel = ours && ours.rank !== "0" ? ours.rank : "-";
   return (

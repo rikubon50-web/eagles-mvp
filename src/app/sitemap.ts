@@ -5,15 +5,18 @@ import { fetchAllPostIds } from "@/lib/posts";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://aoyamaeagles.com";
 
+// 1日1回再生成する（指定しないとデプロイ時の内容で固定され、新しい記事が載らない）
+export const revalidate = 86400;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // どれか1つの取得が失敗しても sitemap 全体を 500 にせず、取れた分だけ返す
+  // 取得失敗は throw する。記事の欠けた sitemap で上書きせず、前回成功した内容を出し続ける
   const [news, blogs, players, live, upcoming, archive] = await Promise.all([
-    fetchNewsList().catch(() => []),
-    fetchAllPostIds().catch(() => []),
-    fetchPlayers().catch(() => []),
-    fetchGamesLive().catch(() => []),
-    fetchGamesUpcoming().catch(() => []),
-    fetchGamesArchive().catch(() => []),
+    fetchNewsList(),
+    fetchAllPostIds(),
+    fetchPlayers(),
+    fetchGamesLive(),
+    fetchGamesUpcoming(),
+    fetchGamesArchive(),
   ]);
 
   const staticPages: MetadataRoute.Sitemap = [

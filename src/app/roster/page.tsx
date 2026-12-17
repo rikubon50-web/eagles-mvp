@@ -13,8 +13,8 @@ export const metadata = {
 };
 
 export default async function RosterPage() {
-  // 取得失敗時は空一覧（下の空状態メッセージ）にして 500 にしない
-  const players = await fetchPlayers().catch(() => []);
+  // 取得失敗は throw する（ISR が前回成功したページを出し続ける。空の一覧で上書きしない）
+  const players = await fetchPlayers();
   const fy = fiscalYear(new Date());
 
   // ロールで学生（PL/MG/TR/AS）とコーチ（C）に分割

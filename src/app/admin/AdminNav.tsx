@@ -16,7 +16,8 @@ function Spinner() {
 }
 
 export default function AdminNav({ role }: { role: "member" | "admin" }) {
-  const pathname = usePathname();
+  // pages/500.tsx を置いたため型上は null があり得る（App Router 配下では常に文字列）
+  const pathname = usePathname() ?? "";
   // クリック直後〜遷移完了までの「読み込み中」タブ（サーバー描画待ちの無反応対策）
   const [pendingHref, setPendingHref] = useState<string | null>(null);
 

@@ -5,7 +5,8 @@ import Link from "next/link";
 const DISPLAY_COUNT = 3;
 
 export default async function BlogSection() {
-  const posts = await fetchLatestPosts(DISPLAY_COUNT).catch(() => []);
+  // 取得失敗は throw する（トップ全体が前回成功した内容のまま残る。「記事はまだありません」で上書きしない）
+  const posts = await fetchLatestPosts(DISPLAY_COUNT);
   const blogs: BlogCardItem[] = posts.map((p) => ({
     id: p.id,
     title: p.title,

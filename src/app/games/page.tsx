@@ -18,11 +18,11 @@ export const metadata: Metadata = {
 };
 
 export default async function GamesListPage() {
-  // 一部の取得が失敗しても、取れた区分だけで表示する（500 にしない）
+  // 取得失敗は throw する（ISR が前回成功したページを出し続ける。空の一覧で上書きしない）
   const [live, upcoming, archive] = await Promise.all([
-    fetchGamesLive().catch(() => []),
-    fetchGamesUpcoming().catch(() => []),
-    fetchGamesArchive().catch(() => []),
+    fetchGamesLive(),
+    fetchGamesUpcoming(),
+    fetchGamesArchive(),
   ]);
 
   return (

@@ -38,13 +38,15 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
 }
 
 export default async function PlayerDetailPage({ params }: { params: { id: string } }) {
-  const list = await fetchPlayers().catch(() => [] as any[]);
+  // 取得失敗は throw する。空配列にすると実在する選手まで 404 としてキャッシュされてしまう
+  const list = await fetchPlayers();
   const player = list.find((p: any) => p.id === params.id) ?? null;
   if (!player) return notFound();
 
   const isCoach = player.role === "C";
 
   // 回遊導線: この選手が登場するブログ（タイトル判定）と、同じ期のメンバー（コーチは他のコーチ）
+  // ブログ（Supabase）は別サービスの付属情報なので、落ちていても選手ページ自体は出す
   const allPosts = await fetchPublishedSummaries().catch(() => []);
   const playerPosts = postsMentioning(player.name, allPosts).slice(0, 6);
   const myCohort = cohortOf(player);

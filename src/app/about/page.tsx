@@ -14,8 +14,8 @@ export const metadata = {
 };
 
 export default async function AboutPage() {
-  // 取得失敗時は本文なし（見出しと導線だけ）で表示し、500 にしない
-  const res = await fetchAbout().catch(() => null);
+  // 取得失敗は throw する（ISR が前回成功したページを出し続ける。本文なしで上書きしない）
+  const res = await fetchAbout();
   // microCMS: about could be an object or a list response with { contents: [...] }
   const about = (res as any)?.contents?.[0] ?? (res as any) ?? null;
   return (

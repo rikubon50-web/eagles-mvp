@@ -63,9 +63,10 @@ export default async function ShinkanPage() {
   const fullWidth = "relative w-screen left-1/2 right-1/2 -ml-[50vw] -mr-[50vw]";
   const innerCls = "max-w-6xl lg:max-w-7xl xl:max-w-[95rem] 2xl:max-w-[100rem] mx-auto px-6";
 
+  // 取得失敗は throw する（ISR が前回成功したページを出し続ける）
   const [allNews, testimonials] = await Promise.all([
-    fetchNewsList().catch(() => []),
-    fetchTestimonialPlayers().catch(() => []),
+    fetchNewsList(),
+    fetchTestimonialPlayers(),
   ]);
   const shinkanNews = allNews.filter((n) => JSON.stringify(n.category ?? "").includes("新歓")).slice(0, 6);
 
