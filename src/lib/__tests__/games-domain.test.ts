@@ -58,3 +58,32 @@ describe("deriveResult", () => {
   it("liveは両スコアがあってもnull（勝敗は確定させない）", () =>
     expect(deriveResult("live", 5, 3)).toBeNull());
 });
+
+import { pickHomeGames } from "@/lib/games-domain";
+
+describe("pickHomeGames（ホームの試合カード）", () => {
+  const g = (id: string, status: string) => ({ id, status });
+  it("速報があれば先頭に出し、見出しは試合速報", () => {
+    const r = pickHomeGames([g("l1", "live")], [g("u1", "scheduled"), g("u2", "scheduled")], []);
+    expect(r.heading).toBe("試合速報");
+    expect(r.games.map((x) => x.id)).toEqual(["l1", "u1"]);
+  });
+  it("予定だけなら UPCOMING で最大2件", () => {
+    const r = pickHomeGames([], [g("u1", "scheduled"), g("u2", "scheduled"), g("u3", "scheduled")], [g("f1", "finished")]);
+    expect(r.heading).toBe("UPCOMING");
+    expect(r.games.map((x) => x.id)).toEqual(["u1", "u2"]);
+  });
+  it("速報も予定も無いときは、終了した試合を新しい順に2件", () => {
+    const r = pickHomeGames([], [], [g("p1", "postponed"), g("f1", "finished"), g("f2", "finished"), g("f3", "finished")]);
+    expect(r.heading).toBe("RECENT RESULTS");
+    expect(r.games.map((x) => x.id)).toEqual(["f1", "f2"]);
+  });
+  it("終了した試合が1件だけなら単数の見出しで1件", () => {
+    const r = pickHomeGames([], [], [g("f1", "finished")]);
+    expect(r.heading).toBe("RECENT RESULT");
+    expect(r.games).toHaveLength(1);
+  });
+  it("何も無ければ空で UPCOMING", () => {
+    expect(pickHomeGames([], [], [])).toEqual({ heading: "UPCOMING", games: [] });
+  });
+});

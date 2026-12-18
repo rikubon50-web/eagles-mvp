@@ -1,4 +1,5 @@
 import { fetchGamesArchive, fetchGamesLive, fetchGamesUpcoming } from "@/lib/games";
+import { pickHomeGames } from "@/lib/games-domain";
 import GameCard from "@/components/GameCard";
 import Link from "next/link";
 
@@ -8,24 +9,15 @@ export default async function UpcomingSection() {
     fetchGamesLive(),
     fetchGamesUpcoming(),
   ]);
-  // live があれば最上部に出し、見出しも「試合速報」へ切り替える
-  let games = [...live, ...upcoming];
-  let heading = live.length > 0 ? "試合速報" : "UPCOMING";
-  // live も予定も無いときは直近の「終了した」試合を1件表示して空白を避ける
-  if (games.length === 0) {
-    const archive = await fetchGamesArchive();
-    const finished = archive.find((g) => g.status === "finished");
-    if (finished) {
-      games = [finished];
-      heading = "RECENT RESULT";
-    }
-  }
+  // 速報・予定が無いときは、直近の終了した試合（最大2件）で枠を埋める
+  const archive = live.length + upcoming.length === 0 ? await fetchGamesArchive() : [];
+  const { heading, games } = pickHomeGames(live, upcoming, archive);
   return (
     <section>
       <h2 className="section-title text-2xl md:text-4xl font-bold mb-4 md:mb-6">{heading}</h2>
       {games.length > 0 ? (
         <div className="grid md:grid-cols-2 gap-4">
-          {games.slice(0, 2).map((g) => (
+          {games.map((g) => (
             <GameCard key={g.id} game={g} compact />
           ))}
         </div>

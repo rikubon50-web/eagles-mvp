@@ -37,3 +37,21 @@ export function deriveResult(
   if (ourScore < oppScore) return "lose";
   return "draw";
 }
+
+// ホームの試合カード（最大2枚）に何を出すかを決める。
+// 速報 → 予定 の順。どちらも無いときは、終了した試合を新しい順に出して枠を埋める。
+// archive は新しい順に並んでいる前提。
+export function pickHomeGames<T extends { status: string }>(
+  live: T[],
+  upcoming: T[],
+  archive: T[],
+  max = 2
+): { heading: string; games: T[] } {
+  const current = [...live, ...upcoming];
+  if (current.length > 0) {
+    return { heading: live.length > 0 ? "試合速報" : "UPCOMING", games: current.slice(0, max) };
+  }
+  const finished = archive.filter((g) => g.status === "finished").slice(0, max);
+  if (finished.length === 0) return { heading: "UPCOMING", games: [] };
+  return { heading: finished.length > 1 ? "RECENT RESULTS" : "RECENT RESULT", games: finished };
+}
