@@ -14,6 +14,16 @@ export const metadata: Metadata = {
   },
 };
 
+// 見出し: [通常の表記, スマホ幅での短い表記]
+const HEADERS: [string, string?][] = [
+  ["順位"],
+  ["大学名"],
+  ["勝点"],
+  ["試合数", "試合"],
+  ["総得点", "得点"],
+  ["得失点差", "得失差"],
+];
+
 // ブロック単位の順位表（青学の行はハイライト）
 function BlockTable({ title, rows }: { title: string; rows: Record<string, string>[] }) {
   return (
@@ -24,9 +34,21 @@ function BlockTable({ title, rows }: { title: string; rows: Record<string, strin
           <caption className="sr-only">{title} 順位表</caption>
           <thead className="bg-slate-50">
             <tr>
-              {["順位", "大学名", "勝点", "試合数", "総得点", "得失点差"].map((h, i) => (
-                <th key={i} className="px-2 md:px-3 py-2 text-sm font-semibold text-slate-600 border-b">
-                  {h}
+              {/* スマホ幅では見出しを短い表記にして1行に収める（縦に折り返さない） */}
+              {HEADERS.map(([full, short], i) => (
+                <th
+                  key={i}
+                  scope="col"
+                  className="px-2 md:px-3 py-2 text-xs md:text-sm font-semibold text-slate-600 border-b whitespace-nowrap"
+                >
+                  {short ? (
+                    <>
+                      <span className="md:hidden" aria-hidden="true">{short}</span>
+                      <span className="sr-only md:not-sr-only">{full}</span>
+                    </>
+                  ) : (
+                    full
+                  )}
                 </th>
               ))}
             </tr>
