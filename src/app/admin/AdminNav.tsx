@@ -42,6 +42,7 @@ export default function AdminNav({
     { href: "/admin/standings", label: "星取表", show: role === "admin" },
     { href: "/admin/games", label: "試合情報", show: role === "admin" },
     { href: "/admin/contact", label: "お問い合わせ", show: role === "admin", badge: contactNewCount },
+    { href: "/admin/members", label: "メンバー", show: role === "admin" },
   ].filter((t) => t.show);
 
   const isActive = (href: string) =>

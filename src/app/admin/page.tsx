@@ -54,6 +54,12 @@ export default async function AdminHomePage() {
       show: isAdmin,
       badge: contactNewCount > 0 ? `未対応 ${contactNewCount}件` : undefined,
     },
+    {
+      href: "/admin/members",
+      title: "メンバー",
+      desc: "登録している人の一覧と、管理者の追加・解除",
+      show: isAdmin,
+    },
   ].filter((m) => m.show);
 
   return (
@@ -81,7 +87,7 @@ export default async function AdminHomePage() {
 
       {!isAdmin && (
         <p className="mt-4 text-xs text-slate-500">
-          星取表・試合情報の編集とお問い合わせの確認は管理者のみ利用できます。必要な場合は担当者に連絡してください。
+          星取表・試合情報の編集とお問い合わせの確認は管理者のみ利用できます。必要な場合は、管理者の部員に「メンバー」から権限をつけてもらってください。
         </p>
       )}
 
