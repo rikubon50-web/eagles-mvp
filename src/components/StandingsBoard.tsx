@@ -2,6 +2,16 @@ import { LEAGUE_TITLE } from "@/lib/standings";
 
 type StandingRow = Record<string, string>;
 
+// 見出し: [通常の表記, 幅が狭いときの短い表記]
+const HEADERS: [string, string?][] = [
+  ["順位"],
+  ["大学名"],
+  ["勝点"],
+  ["試合数", "試合"],
+  ["総得点", "得点"],
+  ["得失点差", "得失差"],
+];
+
 function BlockTable({ title, rows }: { title: string; rows: StandingRow[] }) {
   return (
     <div>
@@ -15,12 +25,21 @@ function BlockTable({ title, rows }: { title: string; rows: StandingRow[] }) {
         <table className="w-full border-collapse">
           <thead>
             <tr className="text-slate-700">
-              {["順位","大学名","勝点","試合数","総得点","得失点差"].map((h) => (
+              {/* lg未満（タブレット幅の2カラム）は短い表記にして1行に収める */}
+              {HEADERS.map(([full, short]) => (
                 <th
-                  key={h}
-                  className="border-b border-slate-200 px-3 py-2 text-sm font-semibold text-center"
+                  key={full}
+                  scope="col"
+                  className="border-b border-slate-200 px-2 lg:px-3 py-2 text-xs lg:text-sm font-semibold text-center whitespace-nowrap"
                 >
-                  {h}
+                  {short ? (
+                    <>
+                      <span className="lg:hidden" aria-hidden="true">{short}</span>
+                      <span className="sr-only lg:not-sr-only">{full}</span>
+                    </>
+                  ) : (
+                    full
+                  )}
                 </th>
               ))}
             </tr>
@@ -35,18 +54,18 @@ function BlockTable({ title, rows }: { title: string; rows: StandingRow[] }) {
                     : "even:bg-white odd:bg-white"
                 }
               >
-                <td className="border-t border-slate-200 px-3 py-3 font-extrabold text-3xl md:text-4xl text-slate-900 text-center">
+                <td className="border-t border-slate-200 px-2 lg:px-3 py-3 font-extrabold text-3xl md:text-4xl text-slate-900 text-center">
                   {r.rank}
                 </td>
-                <td className="border-t border-slate-200 px-3 py-3 text-lg md:text-xl font-bold text-slate-900 text-center">
+                <td className="border-t border-slate-200 px-2 lg:px-3 py-3 text-lg md:text-xl font-bold text-slate-900 text-center">
                   <div className="min-h-[3.5rem] md:min-h-[3.75rem] flex items-center justify-center leading-snug">
                     {r.university}
                   </div>
                 </td>
-                <td className="border-t border-slate-200 px-3 py-3 text-center">{r.points}</td>
-                <td className="border-t border-slate-200 px-3 py-3 text-center">{r.games}</td>
-                <td className="border-t border-slate-200 px-3 py-3 text-center">{r.gf}</td>
-                <td className="border-t border-slate-200 px-3 py-3 text-center">{r.diff}</td>
+                <td className="border-t border-slate-200 px-2 lg:px-3 py-3 text-center">{r.points}</td>
+                <td className="border-t border-slate-200 px-2 lg:px-3 py-3 text-center">{r.games}</td>
+                <td className="border-t border-slate-200 px-2 lg:px-3 py-3 text-center">{r.gf}</td>
+                <td className="border-t border-slate-200 px-2 lg:px-3 py-3 text-center">{r.diff}</td>
               </tr>
             ))}
           </tbody>
