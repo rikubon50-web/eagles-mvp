@@ -14,7 +14,7 @@ export default function ComingSoon({
   message: string;
 }) {
   return (
-    <div className="relative w-screen left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] -mt-0 bg-slate-900 text-white">
+    <div className="relative w-screen left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] -mt-0 overflow-hidden bg-slate-900 text-white">
       {/* 背景の緑のにじみ */}
       <div aria-hidden className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-[#0f6536] opacity-40 blur-3xl" />
       <div aria-hidden className="pointer-events-none absolute -right-16 bottom-0 h-80 w-80 rounded-full bg-emerald-400 opacity-20 blur-3xl" />

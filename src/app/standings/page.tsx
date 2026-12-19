@@ -29,7 +29,7 @@ function BlockTable({ title, rows }: { title: string; rows: Record<string, strin
   return (
     <section>
       <h2 className="text-lg md:text-xl font-bold text-slate-800 mb-3">{title}</h2>
-      <div className="overflow-x-auto rounded-xl border bg-white">
+      <div className="relative overflow-x-auto rounded-xl border bg-white">
         <table className="w-full text-left border-collapse" aria-label={`${title} 順位表`}>
           <caption className="sr-only">{title} 順位表</caption>
           <thead className="bg-slate-50">

@@ -39,17 +39,17 @@ export default function Pagination({
   const nums = pageWindowNumbers(page, pageCount);
 
   return (
-    <nav className="flex items-center justify-center gap-2 mt-10" aria-label="ページネーション">
+    <nav className="flex flex-wrap items-center justify-center gap-1 sm:gap-2 mt-10" aria-label="ページネーション">
       {page > 1 ? (
         <Link
           prefetch={false}
           href={buildHref(basePath, params, page - 1)}
-          className="px-3 py-1.5 rounded-lg text-sm font-bold border border-slate-300 text-slate-600 hover:border-[#0f6536] hover:text-[#0f6536] transition-colors"
+          className="px-2.5 sm:px-3 py-1.5 rounded-lg text-sm font-bold whitespace-nowrap border border-slate-300 text-slate-600 hover:border-[#0f6536] hover:text-[#0f6536] transition-colors"
         >
           前へ
         </Link>
       ) : (
-        <span className="px-3 py-1.5 rounded-lg text-sm font-bold border border-slate-200 text-slate-300 cursor-not-allowed">
+        <span className="px-2.5 sm:px-3 py-1.5 rounded-lg text-sm font-bold whitespace-nowrap border border-slate-200 text-slate-300 cursor-not-allowed">
           前へ
         </span>
       )}
@@ -60,7 +60,7 @@ export default function Pagination({
           key={n}
           href={buildHref(basePath, params, n)}
           aria-current={n === page ? "page" : undefined}
-          className={`px-3 py-1.5 rounded-lg text-sm font-bold border transition-colors ${
+          className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-sm font-bold border transition-colors ${
             n === page
               ? "bg-[#0f6536] text-white border-[#0f6536]"
               : "bg-white text-slate-600 border-slate-300 hover:border-[#0f6536] hover:text-[#0f6536]"
@@ -74,12 +74,12 @@ export default function Pagination({
         <Link
           prefetch={false}
           href={buildHref(basePath, params, page + 1)}
-          className="px-3 py-1.5 rounded-lg text-sm font-bold border border-slate-300 text-slate-600 hover:border-[#0f6536] hover:text-[#0f6536] transition-colors"
+          className="px-2.5 sm:px-3 py-1.5 rounded-lg text-sm font-bold whitespace-nowrap border border-slate-300 text-slate-600 hover:border-[#0f6536] hover:text-[#0f6536] transition-colors"
         >
           次へ
         </Link>
       ) : (
-        <span className="px-3 py-1.5 rounded-lg text-sm font-bold border border-slate-200 text-slate-300 cursor-not-allowed">
+        <span className="px-2.5 sm:px-3 py-1.5 rounded-lg text-sm font-bold whitespace-nowrap border border-slate-200 text-slate-300 cursor-not-allowed">
           次へ
         </span>
       )}

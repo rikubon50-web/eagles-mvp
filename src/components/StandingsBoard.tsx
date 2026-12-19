@@ -21,7 +21,7 @@ function BlockTable({ title, rows }: { title: string; rows: StandingRow[] }) {
       </div>
 
       {/* テーブル本体（全列を中央寄せ） */}
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full border-collapse">
           <thead>
             <tr className="text-slate-700">
