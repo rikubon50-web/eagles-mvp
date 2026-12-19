@@ -96,7 +96,7 @@ export default function GameCard({ game, compact = false }: { game: GameView; co
         <div className="flex flex-col items-center gap-1">
           {game.homeTeamLogo && (
             <div className="relative h-10 w-16">
-              <Image src={game.homeTeamLogo.url} alt={game.homeTeamName} fill className="object-contain" />
+              <Image src={game.homeTeamLogo.url} alt={game.homeTeamName} fill loading="eager" className="object-contain" />
             </div>
           )}
           <div className="text-[11px] font-bold text-slate-700 whitespace-nowrap">{game.homeTeamName}</div>
@@ -123,7 +123,7 @@ export default function GameCard({ game, compact = false }: { game: GameView; co
         <div className="flex flex-col items-center gap-1">
           {game.awayTeamLogo ? (
             <div className="relative h-10 w-16">
-              <Image src={game.awayTeamLogo.url} alt={game.awayTeamName} fill className="object-contain" />
+              <Image src={game.awayTeamLogo.url} alt={game.awayTeamName} fill loading="eager" className="object-contain" />
             </div>
           ) : (
             <div className="h-10 w-16 grid place-items-center text-[10px] text-slate-400 border">NO LOGO</div>
@@ -152,7 +152,7 @@ export default function GameCard({ game, compact = false }: { game: GameView; co
 
   // モダンカード（/games・PC用）。compactCard の文法（バッジ+日時 / ロゴ対戦+スコア / 情報行 / ボタン）の拡大版
   const poster = (
-    <div className="rounded-xl border border-slate-200 bg-white shadow-sm p-4 md:p-6 not-prose space-y-4 md:space-y-5">
+    <div className="h-full flex flex-col rounded-xl border border-slate-200 bg-white shadow-sm p-4 md:p-6 not-prose space-y-4 md:space-y-5">
       {/* ヘッダー行：ステータスバッジ + 日時 */}
       <div className="flex items-center justify-between gap-2">
         {isLive ? (
@@ -178,7 +178,7 @@ export default function GameCard({ game, compact = false }: { game: GameView; co
         <div className="flex flex-col items-center gap-1 md:gap-2">
           {game.homeTeamLogo && (
             <div className="relative h-12 w-20 md:h-20 md:w-28">
-              <Image src={game.homeTeamLogo.url} alt={game.homeTeamName} fill className="object-contain" />
+              <Image src={game.homeTeamLogo.url} alt={game.homeTeamName} fill loading="eager" className="object-contain" />
             </div>
           )}
           <div className="text-xs md:text-base font-bold text-slate-700 whitespace-nowrap">{game.homeTeamName}</div>
@@ -212,7 +212,7 @@ export default function GameCard({ game, compact = false }: { game: GameView; co
         <div className="flex flex-col items-center gap-1 md:gap-2">
           {game.awayTeamLogo ? (
             <div className="relative h-12 w-20 md:h-20 md:w-28">
-              <Image src={game.awayTeamLogo.url} alt={game.awayTeamName} fill className="object-contain" />
+              <Image src={game.awayTeamLogo.url} alt={game.awayTeamName} fill loading="eager" className="object-contain" />
             </div>
           ) : (
             <div className="h-12 w-20 md:h-20 md:w-28 grid place-items-center text-[10px] md:text-xs text-slate-400 border">
@@ -230,7 +230,7 @@ export default function GameCard({ game, compact = false }: { game: GameView; co
 
       {/* フッター行：ステータス別CTA（備考がある試合のみ。無いと詳細が404） */}
       {game.text && (
-        <div className="text-center">
+        <div className="text-center !mt-auto pt-4 md:pt-5">
           <Link
             href={`/games/${game.id}`}
             className="inline-block rounded-md border border-slate-300 px-5 py-2 text-sm font-bold text-slate-900 hover:border-emerald-600 hover:text-emerald-700"
@@ -242,13 +242,15 @@ export default function GameCard({ game, compact = false }: { game: GameView; co
     </div>
   );
 
+  // ロゴは loading="eager"：モバイル用とPC用の両方を描画して出し分けているため、
+  // 遅延読み込みだと画面幅を変えたときに切り替わった側のロゴが出ないことがある
   if (!compact) return poster;
   // compact: モバイルは簡易カード、md以上は従来のポスター型
   return (
     <>
       {/* min-w-0: 親グリッド内でtruncate行がカード幅を押し広げないように */}
       <div className="md:hidden min-w-0">{compactCard}</div>
-      <div className="hidden md:block">{poster}</div>
+      <div className="hidden md:block md:h-full">{poster}</div>
     </>
   );
 }
