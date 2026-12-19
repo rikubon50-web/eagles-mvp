@@ -92,7 +92,7 @@ export default function GameCard({ game, compact = false }: { game: GameView; co
         </span>
       </div>
 
-      <div className="grid grid-cols-3 items-center gap-2">
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
         <div className="flex flex-col items-center gap-1">
           {game.homeTeamLogo && (
             <div className="relative h-10 w-16">
@@ -113,7 +113,7 @@ export default function GameCard({ game, compact = false }: { game: GameView; co
             </div>
           )}
           {(isFinished || isLive) && (our != null || opp != null || isLive) ? (
-            <div className="font-extrabold text-2xl text-slate-900">
+            <div className="font-extrabold text-2xl text-slate-900 whitespace-nowrap">
               {our ?? "-"}<span className="mx-1 text-slate-500">–</span>{opp ?? "-"}
             </div>
           ) : (
@@ -173,15 +173,15 @@ export default function GameCard({ game, compact = false }: { game: GameView; co
       </div>
 
       {/* 対戦ブロック：ロゴ＋チーム名 / 中央にスコア or VS */}
-      <div className="grid grid-cols-3 items-center gap-2 md:gap-6">
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 lg:gap-6">
         {/* HOME */}
-        <div className="flex flex-col items-center gap-1 md:gap-2">
+        <div className="flex flex-col items-center gap-1 lg:gap-2">
           {game.homeTeamLogo && (
-            <div className="relative h-12 w-20 md:h-20 md:w-28">
+            <div className="relative h-12 w-20 lg:h-20 lg:w-28">
               <Image src={game.homeTeamLogo.url} alt={game.homeTeamName} fill loading="eager" className="object-contain" />
             </div>
           )}
-          <div className="text-xs md:text-base font-bold text-slate-700 whitespace-nowrap">{game.homeTeamName}</div>
+          <div className="text-xs lg:text-base font-bold text-slate-700 whitespace-nowrap">{game.homeTeamName}</div>
         </div>
 
         {/* 中央：finished/live はスコア、scheduled/postponed は VS */}
@@ -197,10 +197,10 @@ export default function GameCard({ game, compact = false }: { game: GameView; co
             </div>
           )}
           {(isFinished || isLive) && (our != null || opp != null || isLive) ? (
-            <div className="font-extrabold text-3xl md:text-5xl">
+            <div className="font-extrabold text-3xl lg:text-5xl whitespace-nowrap">
               {/* live の未入力スコアは 0 ではなく薄い「-」で表示 */}
               <span className={our != null ? "text-slate-900" : "text-slate-300"}>{our ?? "-"}</span>
-              <span className="mx-1.5 md:mx-3 text-slate-500">–</span>
+              <span className="mx-1.5 lg:mx-3 text-slate-500">–</span>
               <span className={opp != null ? "text-slate-900" : "text-slate-300"}>{opp ?? "-"}</span>
             </div>
           ) : (
@@ -209,17 +209,17 @@ export default function GameCard({ game, compact = false }: { game: GameView; co
         </div>
 
         {/* AWAY */}
-        <div className="flex flex-col items-center gap-1 md:gap-2">
+        <div className="flex flex-col items-center gap-1 lg:gap-2">
           {game.awayTeamLogo ? (
-            <div className="relative h-12 w-20 md:h-20 md:w-28">
+            <div className="relative h-12 w-20 lg:h-20 lg:w-28">
               <Image src={game.awayTeamLogo.url} alt={game.awayTeamName} fill loading="eager" className="object-contain" />
             </div>
           ) : (
-            <div className="h-12 w-20 md:h-20 md:w-28 grid place-items-center text-[10px] md:text-xs text-slate-400 border">
+            <div className="h-12 w-20 lg:h-20 lg:w-28 grid place-items-center text-[10px] md:text-xs text-slate-400 border">
               NO LOGO
             </div>
           )}
-          <div className="text-xs md:text-base font-bold text-slate-700 whitespace-nowrap">{game.awayTeamName}</div>
+          <div className="text-xs lg:text-base font-bold text-slate-700 whitespace-nowrap">{game.awayTeamName}</div>
         </div>
       </div>
 
