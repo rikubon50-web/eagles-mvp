@@ -382,10 +382,10 @@ export default function PostEditor({ initial }: { initial: InitialPost | null })
           >
             ← 記事一覧
           </Link>
-          <div className="flex min-w-0 items-center gap-3">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <span
               role="status"
-              className={`truncate text-xs ${
+              className={`min-w-0 truncate text-xs ${
                 saveState.kind === "error" ? "text-red-600" : "text-slate-400"
               }`}
             >
@@ -409,7 +409,7 @@ export default function PostEditor({ initial }: { initial: InitialPost | null })
               type="button"
               disabled={uploading || isPublishing}
               onClick={openPublish}
-              className="shrink-0 rounded-full bg-slate-900 px-5 py-2 text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-50"
+              className="shrink-0 rounded-full bg-slate-900 px-3.5 sm:px-5 py-2 text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-50"
             >
               {isPublished ? "更新を公開" : "公開する"}
             </button>

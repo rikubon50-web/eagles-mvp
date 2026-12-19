@@ -159,17 +159,17 @@ export default function GameForm({ initial }: { initial: InitialGame | null }) {
 
       <div>
         <label className="block text-sm font-semibold text-slate-600 mb-1">相手ロゴ（任意）</label>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {logoUrl && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={logoUrl} alt="相手ロゴプレビュー" className="h-16 w-16 rounded object-contain border border-slate-200" />
           )}
-          <input type="file" accept="image/*" disabled={uploading} onChange={handleLogoChange} />
+          <input type="file" accept="image/*" disabled={uploading} onChange={handleLogoChange} className="min-w-0 max-w-full flex-1 text-sm" />
           {logoUrl && (
             <button
               type="button"
               onClick={() => setLogoUrl(null)}
-              className="text-sm text-red-600 underline"
+              className="shrink-0 whitespace-nowrap text-sm text-red-600 underline"
             >
               削除
             </button>
