@@ -44,6 +44,8 @@
   /* 中央：ナビ */
   .header__nav  { @apply hidden lg:flex items-center gap-4 flex-1 justify-center; }
   .header__nav--mobile { @apply lg:hidden absolute top-[85px] left-0 w-full bg-white border-t flex flex-col items-center gap-6 py-6; }
+  /* 画面が低いとき（横向きなど）に項目を押しつぶさず、メニュー内をスクロールさせる */
+  .header__nav--mobile > * { flex-shrink: 0; }
 
   /* ハンバーガーボタン */
   .header__toggle { @apply lg:hidden flex items-center justify-center w-10 h-10; }
