@@ -24,5 +24,7 @@ export function optimizeBodyImages(html: string, w = 1200): string {
   );
   // 本文中の全画像を遅延読み込みにする（Supabase Storage の画像は変換配信が無いので、
   // 少なくとも画面外の画像を初回ロードから外す）
-  return resized.replace(/<img\b(?![^>]*\bloading=)/g, '<img loading="lazy" decoding="async"');
+  const lazy = resized.replace(/<img\b(?![^>]*\bloading=)/g, '<img loading="lazy" decoding="async"');
+  // alt の無い本文画像には空の alt を補う（読み上げでファイル名を読ませない）
+  return lazy.replace(/<img\b((?:(?!\balt=)[^>])*?)\s*\/?>/g, (_m, attrs: string) => `<img${attrs} alt="">`);
 }

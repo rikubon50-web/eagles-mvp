@@ -41,6 +41,7 @@ export default async function Home() {
 
   return (
     <div>
+      <h1 className="sr-only">青山学院大学男子ラクロス部 EAGLES 公式サイト</h1>
       {/* Hero — animated zoom-in entrance */}
       <div className="space-y-0">
         <div

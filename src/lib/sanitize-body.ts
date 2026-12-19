@@ -60,5 +60,9 @@ const filter = new FilterXSS({
 });
 
 export function sanitizePostBody(html: string): string {
-  return filter.process(html);
+  // サニタイズ済みの出力に対してだけ、alt の無い <img> に空の alt を補う
+  // （出力の <img ...> は whiteList の src / alt しか持たないので、属性値に > は現れない）
+  return filter
+    .process(html)
+    .replace(/<img\b((?:(?!\balt=)[^>])*?)\s*\/?>/g, (_m, attrs: string) => `<img${attrs} alt="">`);
 }

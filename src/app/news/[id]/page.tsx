@@ -31,6 +31,7 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
       type: "article",
       url: `${SITE_URL}/news/${params.id}`,
       publishedTime: item.publishedAt,
+      images: [{ url: "/img/og-default.png", width: 1200, height: 630, alt: "青山学院大学男子ラクロス部 EAGLES" }],
     },
   };
 }

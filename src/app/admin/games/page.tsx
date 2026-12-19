@@ -64,7 +64,7 @@ function GameRowItem({ game }: { game: GameRow }) {
         <p className="truncate text-sm text-slate-500">{game.title}</p>
       </div>
       <div className="flex items-center gap-3 shrink-0">
-        <Link href={`/admin/games/${game.id}`} className="text-sm text-emerald-700 underline">
+        <Link href={`/admin/games/${game.id}`} className="text-sm text-emerald-700 underline inline-flex min-h-[40px] items-center px-2">
           編集
         </Link>
         <DeleteGameButton id={game.id} />

@@ -48,3 +48,19 @@ describe("sanitizePostBody", () => {
     expect(out).toContain("<p>本文</p>");
   });
 });
+
+describe("本文画像の alt", () => {
+  it("alt の無い画像には空の alt を付ける（読み上げでファイル名を読ませない）", () => {
+    expect(sanitizePostBody('<p><img src="https://example.com/a.jpg"></p>')).toBe(
+      '<p><img src="https://example.com/a.jpg" alt=""></p>'
+    );
+  });
+  it("alt がある画像はそのまま", () => {
+    expect(sanitizePostBody('<img src="https://example.com/a.jpg" alt="集合写真">')).toBe(
+      '<img src="https://example.com/a.jpg" alt="集合写真">'
+    );
+  });
+  it("src が除去された画像にも alt を付けるだけで、属性は増えない", () => {
+    expect(sanitizePostBody('<img src="javascript:alert(1)" onerror="x">')).toBe('<img alt="">');
+  });
+});

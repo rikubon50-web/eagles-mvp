@@ -24,7 +24,7 @@ export default function DeleteGameButton({ id }: { id: string }) {
       type="button"
       onClick={handleClick}
       disabled={isPending}
-      className="text-sm text-red-600 underline disabled:opacity-50"
+      className="text-sm text-red-600 underline disabled:opacity-50 inline-flex min-h-[40px] items-center px-2"
     >
       {isPending ? "削除中..." : "削除"}
     </button>

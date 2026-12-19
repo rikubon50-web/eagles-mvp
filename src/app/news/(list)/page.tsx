@@ -14,6 +14,7 @@ export const metadata: Metadata = {
     title: "ニュース・お知らせ｜青山学院大学男子ラクロス部 EAGLES",
     description: "青山学院大学男子ラクロス部 EAGLES のお知らせ・ニュース一覧です。",
     type: "website",
+    images: [{ url: "/img/og-default.png", width: 1200, height: 630, alt: "青山学院大学男子ラクロス部 EAGLES" }],
   },
 };
 

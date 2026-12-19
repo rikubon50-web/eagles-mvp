@@ -38,6 +38,7 @@ export default async function RosterPage() {
 
   return (
     <div className="scroll-smooth">
+      <h1 className="sr-only">選手・スタッフ紹介（ロスター）</h1>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
         {/* Cohort Tabs (このページ内で完結するアンカーリンク・ヘッダー直下に固定) */}
         <nav className="sticky top-[85px] z-30 bg-white/95 backdrop-blur border-b border-slate-200 py-2 md:py-3 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
